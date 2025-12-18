@@ -355,7 +355,7 @@ paths:
   /service/GetList:
     post:
       tags:
-        - Расписание
+        - Запись
       summary: Список услуг по подразделениям
       description: |-
         ## Список входных параметров: 
@@ -418,7 +418,7 @@ paths:
   /recording/Create:
     post:
       tags:
-        - Записи
+        - Запись
       summary: Создать новую запись
       description: |-
         ## Список входных параметров: 
@@ -460,7 +460,7 @@ paths:
   /schedule/GetAvailableSlots:
     post:
       tags:
-        - Расписание
+        - Запись
       summary: Доступные временные слоты
       description: |-
         ## Список входных параметров: 
@@ -486,7 +486,7 @@ paths:
   /schedule/GetAvailableEmployeesWithSlots:
     post:
       tags:
-        - Расписание
+        - Запись
       summary: Доступные временные слоты у специалиста
       description: |-
         ## Список входных параметров: 
@@ -651,7 +651,7 @@ paths:
   /orderSertificate/Create:
     post:
       tags:
-        - Записи
+        - Электронные сертификаты
       summary: Создать новую запись
       description: |-
         ## Список входных параметров: 
@@ -714,7 +714,7 @@ paths:
   /settingsSertificate/GetList:
     post:
       tags:
-        - Записи
+        - Электронные сертификаты
       summary: Создать новую запись
       description: |-
         ## Список выходных параметров: 
@@ -743,7 +743,7 @@ paths:
   /statusesPaymentYookassa/GetValues:
     post:
       tags:
-        - Записи
+        - Электронные сертификаты
       summary: Создать новую запись       
       operationId: paymentYokassaValues
       requestBody:
