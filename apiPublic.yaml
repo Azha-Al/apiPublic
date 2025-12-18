@@ -1,0 +1,3235 @@
+openapi: 3.0.4
+info:
+  title: AURUMLINE RESTAPI
+  description: |2-
+     ## <font size=5> Общее описание обмена данными. 
+     *Раздел будет дополняться* 
+
+     <font size=4>Дата и время.
+
+     Все даты представлены в виде строк в формате ISO 8601.
+
+     <font size=4> Получение списков. 
+
+     Входные параметры для получения списков: 
+     * filters
+     * operation 
+     * fields 
+     * exclude 
+     * order 
+     * pagination 
+
+      Допустимые поля для передачи в **filters** и **order** зависят от получаемого списка. Указаны у каждого метода индивидуально. 
+
+      Параметр **"operation"** определяет, как комбинируются условия фильтрации при выполнении запроса.
+
+      Значения параметра:
+
+      <font size=2>**AND** (значение по умолчанию)
+      
+      Все условия фильтра должны выполняться одновременно.
+      
+      <font size=2>**OR** (логическое ИЛИ, необходимо передать в теле запроса "operation": "OR")
+
+      Выполняется любое из указанных условий фильтра
+
+      <font size=3>**Fields/Exclude.** Включаемы/исключаемые выходные параметры. 
+
+     Объекты fields и exclude представлены массивами полей.  Для получения необходимых полей рекомендуется указать их в fields в теле запроса, так как не все выходные параметры возвращаются по умолчанию. В теле запроса можно передавать оба объекта (fields и exclude) если:  
+     1. передаются пустые массивы по обоим объектам 
+     2. один из массивов передается пустой  
+
+     В остальных случаях при одновременной передаче fields и exclude запрос вернет ошибку. 
+
+      <font size=3>**Pagination.** 
+
+     При постраничном выводе данных сортировка по умолчанию осуществляется по уникальному идентификатору. В некоторых методах определены несколько ключевых полей для пагинации ( отмечены индивидуально у методов). В тело ответа добавляется информация по: 
+     * firstUuid - первый выведенный идентификатор 
+     * lastUuid - последний выведенный идентификатор 
+     * isPrev - индикатор наличия предыдущей страницы  
+     * isNext - индикатор наличия следующей страницы. 
+
+     Если **сортировка** (order) задана в теле запроса, то помимо firstUuid и lastUuid в теле ответа будут возвращаться firstValue и lastValue. \
+     Для получения следующей порции данных необходимо передать lastUuid и lastValue. Получение данных предыдущей страницы (при наличии) осуществляется с firstUuid и firstValue.
+  version: 1.0.0
+servers:
+  - url: https://getaurum.ru/{dev}/apiPublic/hs/v1Public/
+paths:
+  /employee/GetList:
+    post:
+      tags:
+        - Сотрудники
+      summary: Получение списка сотрудников
+      description: |2-
+         ## Список выходных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |id     | string    | Уникальный идентификатор сотрудника |
+        | name     | string |  ФИО полностью |
+        | hiringDate  | string         |    Дата приема |
+        | fired  | boolean         |    Уволен |
+        | photoRef  | string         |    URL фото сотрудника |
+        |dateOfDismissal     | string   | Дата увольнения |
+        |dateOfBirth     | string    | Дата рождения |
+        |conductsOnlyResearch     | boolean    | Проводит только исследования  |
+        |headOfDepartment     | boolean    | Заведующий отделением |
+        |doesNotReceiveReception     | boolean    | Не ведет прием |
+        |callStatus     | integer    | Статус по звонкам (0- На линии, 1- Не беспокоить, 2- Перерыв, 3- Оффлайн) |
+        |postId     | string    | УИД должности |
+        |postName     | string    | Наименование должности |
+        |divisionId    |string   | УИД подразделения|
+        |divisionName     | string   | Наименование подразделения |
+        |scheduleId     | string    | УИД графика работы |
+        |scheduleName    | string    | Наименование графика работы |
+        |servicesProvided    | array of object   | Оказываемые услуги |
+        |averageRating    | number    | Средняя оценка|
+        |numberOfRatings    | number   | Количество оценок |
+        |description  | string   | Описание | 
+        |nearRecordDate  | string   | Число ближайщей записи |  
+
+         ## Объект order имеет следующие доступные к сортировке поля: 
+
+        |Поле               | 
+        | -------------| 
+        |id     |
+        | name     |
+        |hiringDate     |
+        |dateOfBirth|
+        |averageRating      |
+        |numberOfRatings | 
+
+         ## Объект filters имеет следующие доступные к фильтрации поля: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:----------------:|:-----|
+        |id     | array of strings    | Массив уникальных идентификаторов сотрудников |
+        |actualDivisionId     |  string    | Уникальный идентификатор подразделения, в котором сотрудник работает с текущего момента хотя бы один раз |
+        | hiringDateStart     |string |  Дата приема от |
+        | hiringDateEnd  | string         |   Дата приема до  |
+        | fired     |boolean |  Уволен |
+        |dateOfDismissalStart     | string   | Дата увольнения от |
+        |dateOfDismissalEnd     | string    | Дата увольнения до ||
+        |dateOfBirthStart     | string    | Дата рождения от |
+        |dateOfBirthEnd     | string    | Дата рождения до |
+        |conductsOnlyResearch     | boolean    | Проводит только исследования |
+        |headOfDepartment     |boolean    | Заведующий отделением|
+        |doesNotReceiveReception     |boolean   | Не ведет прием|
+        |postId     | array of strings   | Массив уникальных идентификаторов должностей |
+        |divisionId     | array of strings    | Массив уникальных идентификаторов подразделений |
+        |scheduleId    | array of strings    | Массив уникальных идентификаторов графиков работы |
+        |averageRatingStart     | number    | Средняя оценка от|
+        |averageRatingEnd     | number    | Средняя оценка до|
+        |numberOfRatingsStart     | number    | Количество оценок от |
+        |numberOfRatingsEnd     | number    | Количество оценок до |
+        |serviceId    | array of strings    | Массив уникальных идентификаторов номенклатуры |
+        |callStatus    | array of integers    | Массив статусов по звонкам |
+        |fullText     | string    | Поиск по полю name | 
+      operationId: employeeList
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeListRequest2'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeListSuccess2'
+        '204':
+          description: no content
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadFieldsOrder'
+  /employee/GetById:
+    post:
+      tags:
+        - Сотрудники
+      summary: Информация о сотруднике
+      description: |2-
+         ## Входные параметры: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |id (required)    | string    | Уникальный идентификатор сотрудника |
+        |fields     | array of strings    |
+        |exclude | array of strings    |  | | 
+
+         ## Список выходных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |id     | string    | Уникальный идентификатор сотрудника |
+        | name     | string |  ФИО полностью |
+        | hiringDate  | string         |    Дата приема |
+        | fired  | boolean         |    Уволен |
+        | photoRef  | string         |    URL фото сотрудника |
+        |dateOfDismissal     | string   | Дата увольнения |
+        |dateOfBirth     | string    | Дата рождения |
+        |conductsOnlyResearch     | boolean    | Проводит только исследования  |
+        |headOfDepartment     | boolean    | Заведующий отделением |
+        |doesNotReceiveReception     | boolean    | Не ведет прием |
+        |callStatus     | integer    | Статус по звонкам (0- На линии, 1- Не беспокоить, 2- Перерыв, 3- Оффлайн) |
+        |postId     | string    | УИД должности |
+        |divisionId    |string   | УИД подразделения|
+        |scheduleId     | string    | УИД графика работы |
+        |averageRating     | number    |Средняя оценка сотрудника |
+        |numberOfRatings    |number   | Количество оценок сотрудника|
+        |photoRef     | string    | URL фото сотрудника|
+        |description  | string    | Описание сотрудника |
+        |servicesProvided    | array of object   | Оказываемые услуги | 
+      operationId: employeeById
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeIdRequest1'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeIdSuccess1'
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadEmployeeId'
+  /division/GetList:
+    post:
+      tags:
+        - Подразделения
+      summary: Получить список подразделений
+      description: |2-
+         ## Список выходных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |id     | string    | Уникальный идентификатор подразделения |
+        | name     | string |  Наименование подразделения |
+        | creationDate  | string         |    Дата создания |
+        |checkpoint     | integer   | КПП |
+        |timeStart     | string   | Время начала работы |
+        |timeEnd     | string   | Время окончания работы |
+        |imageRef     | string   | URL картинки подразделения |
+        |contactInfo     | array of objects    | Массив контактной информации (presentation, type) |
+        |color     | string    | Цвет подразделения |
+        |isHead     | boolean   | Основной филиал| 
+        |isArchived     | boolean   | В архиве|
+
+         ## Объект order имеет следующие доступные к сортировке поля: 
+
+        |Поле               | 
+        | -------------| 
+        |id     |
+        | name     | 
+
+         ## Объект filters имеет следующие доступные к фильтрации поля: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:----------------:|:-----|
+        |id     | array of strings    | Массив уникальных идентификаторов подразделений |
+        | creationDateStart     |string |  Дата создания от |
+        | creationDateEnd  | string         |   Дата создания до  |
+        |timeStartStart     | string   | Время начала работы от |
+        |timeStartEnd     | string   | Время начала работы до |
+        |timeEndStart     | string   | Время окончания работы от |
+        |timeEndEnd     | string   | Время окончания работы до|
+        |isHead     | boolean   | Основной филиал|
+        |isArchived     | boolean   | В архиве|
+        |fullText     | string   | Поиск по полю name, region, city | 
+      operationId: divisionList
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DivisionListRequest'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DivisionListSuccess'
+        '204':
+          description: no content
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadFieldsExclude'
+  /division/GetById:
+    post:
+      tags:
+        - Подразделения
+      summary: Получить информацию по подразделению
+      description: |-
+        ## Входные параметры:  
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |id (required)     | string    | Уникальный идентификатор подразделения | 
+
+         ## Список выходных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |id     | string    | Уникальный идентификатор подразделения |
+        | name     | string |  Наименование подразделения |
+        | creationDate  | string         |    Дата создания |
+        |checkpoint     | integer   | КПП |
+        |timeStart     | string   | Время начала работы |
+        |timeEnd     | string   | Время окончания работы |
+        |imageRef     | string   | URL картинки подразделения |
+        |contactInfo     | array of objects    | Массив контактной информации (presentation, type) |
+        |color     | string    | Цвет подразделения |
+        |isHead     | boolean   | Основной филиал| 
+
+         ## Объект order имеет следующие доступные к сортировке поля: 
+
+        |Поле               | 
+        | -------------| 
+        |id     |
+        | name     | 
+
+         ## Объект filters имеет следующие доступные к фильтрации поля: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:----------------:|:-----|
+        |id     | array of strings    | Массив уникальных идентификаторов подразделений |
+        | creationDateStart     |string |  Дата создания от |
+        | creationDateEnd  | string         |   Дата создания до  |
+        |timeStartStart     | string   | Время начала работы от |
+        |timeStartEnd     | string   | Время начала работы до |
+        |timeEndStart     | string   | Время окончания работы от |
+        |timeEndEnd     | string   | Время окончания работы до|
+        |isHead     | boolean   | Основной филиал|
+        |fullText     | string   | Поиск по полю name, region, city | 
+      operationId: divisionGet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  example: 66b6a3b8-7769-11e8-9b21-50e5493beef9
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DivisionGetSuccess'
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadFieldsExclude'
+  /city/GetList:
+    post:
+      tags:
+        - Подразделения
+      summary: Получить список городов
+      operationId: cityList
+      requestBody:
+        content: {}
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CityListSuccess'
+  /service/GetList:
+    post:
+      tags:
+        - Расписание
+      summary: Список услуг по подразделениям
+      description: |-
+        ## Список входных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |divisionId (required)    | string   | УИД подразделения |
+        | groupId     | string   |УИД группы номенклатуры 1-го порядка |
+        |employeeId      | string    | УИД сотрудника |
+        |clientId      | string    | УИД клиентов |
+        |selectedServices    | array of strings   | Массив УИД услуг|
+        |onlineRegistrationAllowed     | boolean    |Доступно к онлайн записи |
+        |includeServiceCourses     | boolean    |Включает в выходной список курсы услуг клиента (если передан clientId, то его курсы услуг включаются по умолчанию)| 
+
+         ## Список выходных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |id     | string    | Уникальный идентификатор номенкалтуры  |
+        | name     | string |  Наименование номенклатуры |
+        | isGroup  | boolean         |   Группа номенклатуры |
+        |duration     | number   |Длительность проведения |
+        |type     | integer   |Вид номенклатуры (0- Курс услуг, 1- Материал, 2- Товар, 3- Услуга, 4- Все) | 
+
+         ## Объект order имеет следующие доступные к сортировке поля: 
+
+        |Поле               | 
+        | -------------| 
+        |id     |
+        |name     |
+        | duration     |   
+
+         ## Объект filters имеет следующие доступные к фильтрации поля: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:----------------:|:-----|
+        |id     | array of strings    | Массив уникальных идентификаторов услуг |
+        | durationStart    |number |  Время проведения от |
+        | durationEnd  | number         |  Время проведения до  |
+        |fullText     | string   | Поиск по полю name|
+      operationId: serviceList
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceDivRequest'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceDivSuccess'
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadPaginationOrder'
+  /recording/Create:
+    post:
+      tags:
+        - Записи
+      summary: Создать новую запись
+      description: |-
+        ## Список входных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |divisionId (required)    | string   | УИД подразделения |
+        | employeeId (required)    | string   |УИД сотрудника |
+        |periodStart (required)     | string    | Начало записи |
+        |services (required)    | array of objects   | Массив услуг|
+        | comment   | string   |Комментарий записи |
+        |clientName (required)    | string    | ФИО клиента |
+        | clientPhone (required)   | string   |Телефон клиента |
+        |clientEmail     | string    | Почта  клиента |
+      operationId: recordCreate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordingCreateRequest'
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    example: fe46c1b1-5045-11f0-afae-309c23b27327
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRecord'
+  /schedule/GetAvailableSlots:
+    post:
+      tags:
+        - Расписание
+      summary: Доступные временные слоты
+      description: |-
+        ## Список входных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |divisionId (required)    | string   | УИД подразделения |
+        | employeeId (required)    | string   |УИД сотрудника |
+        |services (required)    | array of objects   | Массив услуг|
+      operationId: scheduleAvailableSlots
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleSlots'
+      responses:
+        '200':
+          description: created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleSuccess'
+  /schedule/GetAvailableEmployeesWithSlots:
+    post:
+      tags:
+        - Расписание
+      summary: Доступные временные слоты у специалиста
+      description: |-
+        ## Список входных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |divisionId (required)    | string   | УИД подразделения |
+        |period (required)     | string    | Дата, на которую получаем доступное время |
+        |services (required)    | array of objects   | Массив услуг|
+      operationId: scheduleAvailableEmployee
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeSlots'
+      responses:
+        '200':
+          description: created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeSuccess'
+        '204':
+          description: no content
+  /employeeRating/GetList:
+    post:
+      tags:
+        - Сотрудники
+      summary: Получение списка отзывов клиента
+      description: |2-
+          ## Pagination.
+         В данном методе для пагинации определены три ключевых поля: emploeeId, clientId, period. Для получения следующей/предыдущей порции данных в теле запроса необходимо задать lastUuid/firstUuid, lastUuid2/firstUuid2, lastUuid3/firstUuid3. 
+
+         ## Список выходных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |clientId     | string    | Уникальный идентификатор клиента |
+        | clientName     | string |  ФИО клиента |
+        | employeeId  | string         |   Уникальный идентификатор сотрудника |
+        | employeeName  | string         |    ФИО сотрудника |
+        | rating  | number         |   Оценка |
+        |provisionServiceId     | string   | УИД оказания услуг|
+        |text     | string    | Текст отзыва |
+        |period     | string    | Дата написания отзыва  | 
+
+         ## Объект order имеет следующие доступные к сортировке поля: 
+
+        |Поле               | 
+        | -------------| 
+        |period     |
+        | rating     | 
+
+         ## Объект filters имеет следующие доступные к фильтрации поля: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:----------------:|:-----|
+        |periodStart     | string    | Дата написания отзывов от |
+        |periodEnd     |  string    | Дата написания отзывов до |
+        | employeeId     |array of strings |   Массив уникальных идентификаторов сотрудника |
+        | clientId  | array of strings         |    Массив уникальных идентификаторов клиента  |
+        | ratingStart     |number |  Оценка от |
+        |ratingEnd     | number  | Оценка до |
+        |provisionServiceId     | array of strings    |  Массив уникальных идентификаторов оказания услуг |
+        |fullText     | object    | Поиск по полю clientName, employeeName |  
+      operationId: employeeRatingList
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeRatingListRequest'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeRatingListSuccess'
+        '204':
+          description: no content
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadFieldsOrder'
+  /post/GetList:
+    post:
+      tags:
+        - Сотрудники
+      summary: Получение списка должностей
+      description: |2-
+         ## Список выходных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        |id     | string    | Уникальный идентификатор должности |
+        | name     | string |  Наименование должности |
+        | postInTheShedule  |  boolean         |    Отражать в расписании |
+        |onlineRegistrationAllowed     | boolean   | Доступно для онлайн- записи |  
+
+         ## Объект filters имеет следующие доступные к фильтрации поля: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:----------------:|:-----|
+        |id     | array of strings    | Массив уникальных идентификаторов должностей |
+        | postInTheShedule     |boolean |  Отражать в расписании |
+        | onlineRegistrationAllowed  | boolean      |  Доступно для онлайн- записи  |
+        |fullText     | string   | Поиск по полям name | 
+      operationId: postList
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostListRequest'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostListSuccess'
+        '204':
+          description: no content
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadPaginationOrder'
+  /image/GetByRef:
+    get:
+      tags:
+        - Изображения
+      summary: Получить изображение
+      description: |-
+        Query parameters определяются в зависимости от URL картинки, которую нужно получить. 
+
+         Картинка- иконка (картинка статуса клиента): type + value. 
+
+         Картинка (фото клиента, сотрудника, картинка акции): id + type + field.
+      operationId: imageGet
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: field
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: successful operation
+  /orderSertificate/Create:
+    post:
+      tags:
+        - Записи
+      summary: Создать новую запись
+      description: |-
+        ## Список входных параметров: 
+
+        |Поле       | Тип               | Описание |
+        | ------------- |:------------------:| :-----|
+        | values     | object  | Включает в себя нижеперечисленые параметры | 
+        | idempotency_key (required) | string  | UUID, уникальный идентификатор запроса |                                 |
+        | payerPhone (required)     | string  | Телефон покупателя |                                                      |
+        | payerEmail (required)    | string  | E-mail покупателя |                                                       |
+        | clientPhone (required)    | string  | Телефон получателя |                                                      |
+        | clientEmail     | string  | E-mail получателя   |                                                     |
+        | clientName      | string  | Имя получателя       |                                                    |
+        | amount (required)        | number  | Сумма сертификата     |                                                   |
+        | image (required)          | string  | Идентификатор фонового изображения  |                                     |
+        | text (required)        | string  | Текст поздравления   |                                                    |
+        | dateSending     | string  | Дата отправки |                                                           |
+        | timeOffset      | integer | Смещение часового пояса (число) |                                         |
+        | sendingType (required)    | integer | Немедленная отправка (0) или запланированная (1)|                        |
+        | return_url (required)     | string  | Адрес возврата клиента после проведения оплаты  |                         |
+        | certificate_url (required) | string  | Адрес сертификата на сайте  |
+
+        ## Список выходных параметров: 
+
+        | Поле              | Тип     | Описание                                                                 | Включен в Fields |
+        |-------------------|---------|--------------------------------------------------------------------------|------------------|
+        | idempotency_key   | string  | Уникальный идентификатор запроса                                         | Да               |
+        | confirmation_url  | string  | Адрес куда необходимо перенаправить клиента для оплаты                   | Да               |
+        | certificate       | string  | Номер сертификата                                                        | Да               |
+        | amount            | number  | Сумма сертификата                                                        | Да               |
+        | clientName        | string  | Имя получателя                                                           | Да               |
+        | image             | string  | Идентификатор фонового изображения                                       | Да               |
+        | text              | string  | Текст поздравления                                                       | Да               |
+        | dateSending       | string  | Дата отправки                                                            | Да               |
+        | company           | string  | Наименование компании                                                    | Да               |
+        | companyEmail      | string  | Адрес почты компании                                                     | Да               |
+        | status            | integer | Индекс перечисления статусов платежа                                     | Да               |
+        | validityPeriod    | string  | Срок годности сертификата                                                | Да               |
+        | imageBase64       | string  | Строка в base64 с фоновым изображением                                   | Нет              |
+        | qrCodeBase64      | string  | Строка в base64 с изображением qr-кода                                   | Нет              |
+      operationId: orderSertificateCreate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SertificateCreateRequest'
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SertificateCreateSuccess'
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRecord'
+  /settingsSertificate/GetList:
+    post:
+      tags:
+        - Записи
+      summary: Создать новую запись
+      description: |-
+        ## Список выходных параметров: 
+
+        | Поле            | Тип     | Описание                                         |
+        |-----------------|---------|--------------------------------------------------|
+        | AdvertisingText | string  | Рекламный текст                                  |
+        | ValidityPeriod  | integer | Срок годности (в месяцах)                        |
+        | AmountMin       | number  | Минимальный номинал                              |
+        | AmountMax       | number  | Максимальный номинал                             |
+        | ArrayOfAmounts  | array of integers   | Массив фиксированных номиналов                   |
+        | ArrayOfImages   | array of objects  | Массив изображений                               |
+        | Id              | string  | Идентификатор изображения                        |
+        | Image           | string  | Данные файла в base64 (только если Activity = true) |
+        | Activity        | boolean | Признак активности                               |
+      operationId: sertificateList
+      requestBody:
+        content: {}
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SertificateListSuccess'
+  /statusesPaymentYookassa/GetValues:
+    post:
+      tags:
+        - Записи
+      summary: Создать новую запись       
+      operationId: paymentYokassaValues
+      requestBody:
+        content: {}
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayYokassaSuccess'
+components:
+  schemas:
+    PayYokassaSuccess:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              number:
+                type: integer
+      example:
+        data:
+          - name: "В ожидании"
+            number: 0
+          - name: "Оплачен, ДС ожидают списания"
+            number: 1
+          - name: "Оплачен, ДС списаны"
+            number: 2
+          - name: "Отменен"
+            number: 3
+    SertificateListSuccess:
+      type: object
+      properties:
+        AdvertisingText:
+          type: string
+        ValidityPeriod:
+          type: integer
+        AmountMin:
+          type: number
+        AmountMax:
+          type: number
+        ArrayOfAmounts:
+          type: array
+          items:
+            type: number
+        ArrayOfImages:
+          type: array
+          items:
+            type: object
+            properties:
+              Id:
+                type: string
+              Image:
+                type: string
+              Activity:
+                type: boolean
+      example:
+        AdvertisingText: "Подари любимому человеку подарочный сертификат"
+        ValidityPeriod: 18
+        AmountMin: 500
+        AmountMax: 1000000
+        ArrayOfAmounts:
+          - 500
+          - 1000
+          - 3000
+          - 5000
+          - 10000
+        ArrayOfImages:
+          - Id: "05ccfbda-ce8c-11f0-8dda-bc24112a05f2"
+            Image: "base64_encoded_image_data"
+    SertificateCreateRequest:
+      type: object
+      properties:
+        values:
+          type: object
+          required:
+            - idempotency_key
+            - payerPhone
+            - payerEmail
+            - clientPhone
+            - amount
+            - image
+            - text
+            - sendingType
+            - return_url
+            - certificate_url
+          properties:
+            idempotency_key:
+              type: string
+              format: uuid
+            payerPhone:
+              type: string
+            payerEmail:
+              type: string
+              format: email
+            clientPhone:
+              type: string
+            clientEmail:
+              type: string
+            clientName:
+              type: string
+            amount:
+              type: number
+            image:
+              type: string
+            text:
+              type: string
+            dateSending:
+              type: string
+              format: date-time
+            timeOffset:
+              type: integer
+            sendingType:
+              type: integer
+              enum:
+                - 0
+                - 1
+            return_url:
+              type: string
+              format: uri
+            certificate_url:
+              type: string
+              format: uri
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - imageBase64
+              - qrCodeBase64
+      example:
+        values: 
+          idempotency_key: 81f02ac1-23cb-4cd3-a14b-69b9ed41d595
+          text: ""
+          payerPhone: +79999999999
+          payerEmail: example@gmail.com
+          clientPhone: +79999999999
+          clientName: Алиса
+          clientEmail: example-client@gmail.com
+          amount: 5000
+          image: b56d1f50-ca1f-11f0-8dda-bc24112a05f2
+          sendingType: 0
+          return_url: http://localhost:3000/gt_prod_demo/payment/81f02ac1-23cb-4cd3-a14b-69b9ed41d595/status
+          certificate_url: http://localhost:3000/gt_prod_demo/certificate/81f02ac1-23cb-4cd3-a14b-69b9ed41d595
+    SertificateCreateSuccess:
+      type: object
+      properties:
+        values:
+          type: object
+          properties:
+            idempotency_key:
+              type: string
+            confirmation_url:
+              type: string
+            certificate:
+              type: string
+            amount:
+              type: number
+            clientName:
+              type: string
+            image:
+              type: string
+            text:
+              type: string
+            dateSending:
+              type: string
+            company:
+              type: string
+            companyEmail:
+              type: string
+            status:
+              type: integer
+            validityPeriod:
+              type: string
+            imageBase64:
+              type: string
+            qrCodeBase64:
+              type: string
+      example:
+        values: 
+          idempotency_key: 81f02ac1-23cb-4cd3-a14b-69b9ed41d595
+          confirmation_url: https://yoomoney.ru/checkout/payments/v2/contract?orderId=30bf91a8-000f-5000-b000-15630168209b
+          certificate: 847387273723
+          amount: 5000
+          dateSending: 0001-01-01T00:00:00
+          clientName: Алиса
+          text: ""
+          image: b56d1f50-ca1f-11f0-8dda-bc24112a05f2
+          company: ""
+          companyEmail: info@aestheticmed.ru
+          status: 0
+          validityPeriod: 2027-06-01T00:00:00
+    EmployeeListRequest2:
+      type: object
+      properties:
+        filters:
+          type: object
+          properties:
+            actualDivisionId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            id:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            hiringDateStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            hiringDateEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            fired:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            dateOfDismissalStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            dateOfDismissalEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            dateOfBirthStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            dateOfBirthEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            conductsOnlyResearch:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            headOfDepartment:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            doesNotReceiveReception:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            postId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            divisionId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            scheduleId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            averageRatingStart:
+              type: object
+              properties:
+                value:
+                  type: number
+            averageRatingEnd:
+              type: object
+              properties:
+                value:
+                  type: number
+            numberOfRatingsStart:
+              type: object
+              properties:
+                value:
+                  type: number
+            numberOfRatingsEnd:
+              type: object
+              properties:
+                value:
+                  type: number
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - name
+              - fired
+              - hiringDate
+              - dateOfDismissal
+              - dateOfBirth
+              - conductsOnlyResearch
+              - headOfDepartment
+              - doesNotReceiveReception
+              - callStatus
+              - postId
+              - postName
+              - divisionId
+              - divisionName
+              - scheduleId
+              - scheduleName
+              - averageRating
+              - numberOfRatings
+              - description
+              - nearRecordDate
+        exclude:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - name
+              - fired
+              - hiringDate
+              - dateOfDismissal
+              - dateOfBirth
+              - conductsOnlyResearch
+              - headOfDepartment
+              - doesNotReceiveReception
+              - callStatus
+              - postId
+              - postName
+              - divisionId
+              - divisionName
+              - scheduleId
+              - scheduleName
+              - averageRating
+              - numberOfRatings
+              - description
+              - nearRecordDate
+        order:
+          type: object
+          properties:
+            field:
+              type: string
+            direction:
+              type: string
+              enum:
+                - ASC
+                - DESC
+              default: ASC
+        pagination:
+          type: object
+          properties:
+            paginate:
+              type: boolean
+              default: true
+            perPage:
+              type: integer
+              default: 10
+      example:
+        filters:
+          dateOfBirthStart:
+            value: '0001-01-01T00:00:00'
+          headOfDepartment:
+            value: false
+        order:
+          field: name
+          direction: ASC
+        pagination:
+          paginate: true
+          perPage: 3
+    EmployeeListSuccess2:
+      type: object
+      properties:
+        success:
+          type: boolean
+        filters:
+          type: object
+          properties:
+            actualDivisionId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            id:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            hiringDateStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            hiringDateEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            fired:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            dateOfDismissalStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            dateOfDismissalEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            dateOfBirthStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            dateOfBirthEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            conductsOnlyResearch:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            headOfDepartment:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            doesNotReceiveReception:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            postId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            divisionId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            scheduleId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            averageRatingStart:
+              type: object
+              properties:
+                value:
+                  type: number
+            averageRatingEnd:
+              type: object
+              properties:
+                value:
+                  type: number
+            numberOfRatingsStart:
+              type: object
+              properties:
+                value:
+                  type: number
+            numberOfRatingsEnd:
+              type: object
+              properties:
+                value:
+                  type: number
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+        order:
+          type: object
+          properties:
+            field:
+              type: string
+            direction:
+              type: string
+              example: ASC
+        pagination:
+          type: object
+          properties:
+            firstUuid:
+              type: string
+              format: uuid
+            lastUuid:
+              type: string
+              format: uuid
+            isPrev:
+              type: boolean
+            isNext:
+              type: boolean
+            perPage:
+              type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              actualDivisionId:
+                type: string
+                format: uuid
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              hiringDate:
+                type: string
+                format: datetime
+              fired:
+                type: boolean
+              dateOfDismissal:
+                type: string
+                format: datetime
+              dateOfBirth:
+                type: string
+                format: datetime
+              conductsOnlyResearch:
+                type: boolean
+              headOfDepartment:
+                type: boolean
+              doesNotReceiveReception:
+                type: boolean
+              callStatus:
+                type: integer
+              description:
+                type: string
+              nearRecordDate:
+                type: string
+                format: datetime
+      example:
+        success: true
+        filters:
+          actualDivisionId:
+            value: null
+          fullText:
+            value: null
+          serviceId:
+            value: null
+          id:
+            value: null
+          hiringDateStart:
+            value: null
+          hiringDateEnd:
+            value: null
+          fired:
+            value: null
+          dateOfDismissalStart:
+            value: null
+          dateOfDismissalEnd:
+            value: null
+          dateOfBirthStart:
+            value: '0001-01-01T00:00:00'
+          dateOfBirthEnd:
+            value: null
+          conductsOnlyResearch:
+            value: null
+          headOfDepartment:
+            value: null
+          doesNotReceiveReception:
+            value: null
+          callStatus:
+            value: null
+          postId:
+            value: null
+          divisionId:
+            value: null
+          scheduleId:
+            value: null
+          averageRatingStart:
+            value: null
+          averageRatingEnd:
+            value: null
+          numberOfRatingsStart:
+            value: null
+          numberOfRatingsEnd:
+            value: null
+        order:
+          field: name
+          direction: ASC
+        pagination:
+          firstUuid: 593bee73-d9cd-11e7-bf19-50e5493beef9
+          lastUuid: f47aef20-3535-11ee-af7d-309c23b27327
+          isPrev: false
+          isNext: true
+          perPage: 4
+        data:
+          - id: a204cdf6-1ed2-11ed-845d-902b344d515b",
+            name: Бабайкина Тамара Ильинична
+            hiringDate: '2025-09-25T00:00:00'
+            fired: false
+            dateOfDismissal: '0001-01-01T00:00:00'
+            conductsOnlyResearch: false
+            headOfDepartment: false
+            doesNotReceiveReception: false
+            callStatus: null
+            description: Занимается аппаратной косметологией
+    BadFieldsOrder:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+              example: An error occurred
+            details:
+              type: object
+              properties:
+                oreder:
+                  type: object
+                  properties:
+                    field:
+                      type: array
+                      items:
+                        type: string
+                      example: The field 'dateOfBirth' can not be used for sorting while field is not in 'fields' or is in 'exclude'
+    EmployeeIdRequest1:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - name
+              - hiringDate
+              - fired
+              - dateOfDismissal
+              - dateOfBirth
+              - conductsOnlyResearch
+              - headOfDepartment
+              - doesNotReceiveReception
+              - callStatus
+              - postId
+              - divisionId
+              - scheduleId
+              - averageRating
+              - numberOfRatings
+              - photoRef
+              - servicesProvided
+              - description
+        exclude:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - name
+              - hiringDate
+              - fired
+              - dateOfDismissal
+              - dateOfBirth
+              - conductsOnlyResearch
+              - headOfDepartment
+              - doesNotReceiveReception
+              - callStatus
+              - postId
+              - divisionId
+              - scheduleId
+              - averageRating
+              - numberOfRatings
+              - photoRef
+              - servicesProvided
+              - description
+      required:
+        - id
+      example:
+        id: 593bee73-d9cd-11e7-bf19-50e5493beef9
+    EmployeeIdSuccess1:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            hiringDate:
+              type: string
+              format: datetime
+            fired:
+              type: boolean
+            dateOfDismissal:
+              type: string
+              format: datetime
+            dateOfBirth:
+              type: string
+              format: datetime
+            conductsOnlyResearch:
+              type: boolean
+            headOfDepartment:
+              type: boolean
+            doesNotReceiveReception:
+              type: boolean
+            callStatus:
+              type: integer
+            postId:
+              type: string
+              format: uuid
+            divisionId:
+              type: string
+              format: uuid
+            scheduleId:
+              type: string
+              format: uuid
+            averageRating:
+              type: number
+            numberOfRatings:
+              type: number
+            photoRef:
+              type: string
+            description:
+              type: string
+            servicesProvided:
+              type: array
+              items:
+                type: object
+                properties:
+                  serviceId:
+                    type: string
+                    format: uuid
+                  serviceName:
+                    type: string
+                  serviceDuration:
+                    type: integer
+      example:
+        success: true
+        data:
+          - id: 593bee73-d9cd-11e7-bf19-50e5493beef9
+            name: Блок Виктория Родионовна
+            hiringDate: '2001-01-01T00:00:00'
+            fired: true
+            dateOfDismissal: '2025-06-07T00:00:00'
+            dateOfBirth: '1985-02-18T00:00:00'
+            conductsOnlyResearch: false
+            headOfDepartment: true
+            doesNotReceiveReception: true
+            callStatus: null
+            postId: 0d50f33f-aee7-11ee-af8c-309c23b27327
+            divisionId: 1578a086-6429-11ee-af85-309c23b27327
+            scheduleId: db029e20-6ab1-11ee-af89-309c23b27327
+            averageRating: 0
+            numberOfRatings: 0
+            photoRef: https://getaurum.ru/api/hs/v1/image/GetByRef?id=593bee73-d9cd-11e7-bf19-50e5493beef9&type=Reference.Employees&field=EmployeePhoto
+            description: ' '
+            servicesProvided:
+              - serviceId: 8ebe118b-dd03-11ed-af73-309c23b27327
+                serviceName: Ботокс 15 ед.
+                serviceDuration: 0
+              - serviceId: bb3e55fd-cca7-11ee-af8d-309c23b27327
+                serviceName: Ксеомин 10 ед.
+                serviceDuration: 0
+              - serviceId: 6e66cba5-98c9-11ed-af69-309c23b27327
+                serviceName: Прием Косметолога
+                serviceDuration: 0
+              - serviceId: 18f58f03-79ad-11ef-af98-309c23b27327
+                serviceName: Прием врача-косметолога  + рекомендации
+                serviceDuration: 0
+              - serviceId: 18f58f04-79ad-11ef-af98-309c23b27327
+                serviceName: Прием врача-косметолога+ аппаратная диагностика Дермачек
+                serviceDuration: 0
+              - serviceId: fe774c4e-da1c-11ed-af70-309c23b27327
+                serviceName: Удаление бородавки
+                serviceDuration: 0
+              - serviceId: 82e37dfc-0323-11ef-af90-309c23b27327
+                serviceName: Тестовое омоложение
+                serviceDuration: 0
+              - serviceId: 188bbc05-94ec-11ee-af8a-309c23b27327
+                serviceName: Чистка лица аппаратная
+                serviceDuration: 0
+              - serviceId: ebf5b565-b747-11ed-af69-309c23b27327
+                serviceName: Омоложение плазмой (1 процедура)
+                serviceDuration: 0
+              - serviceId: 2dc0991e-e021-11e7-97e9-50e5493beef9
+                serviceName: Обработка растворителем
+                serviceDuration: 0
+              - serviceId: 88b1aa77-753f-11ed-aab2-bbdf93766bcf
+                serviceName: Нити Aptos
+                serviceDuration: 0
+              - serviceId: 39f74014-e2e0-11ef-af9f-309c23b27327
+                serviceName: Тестовая услуга
+                serviceDuration: 0
+              - serviceId: 0d7e133f-0012-11f0-afa2-309c23b27327
+                serviceName: Нейронокс
+                serviceDuration: 0
+              - serviceId: 2d179cf6-0012-11f0-afa2-309c23b27327
+                serviceName: Релатокс
+                serviceDuration: 0
+    BadEmployeeId:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+              example: An error occurred
+            details:
+              type: object
+              properties:
+                id:
+                  type: array
+                  items:
+                    type: string
+                    example: The required parameter 'id' is not specified
+    DivisionListRequest:
+      type: object
+      properties:
+        filters:
+          type: object
+          properties:
+            id:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            creationDateStart:
+              type: object
+              properties:
+                value:
+                  type: string
+            creationDateEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+            timeStartStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeStartEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeEndStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeEndEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            isHead:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - name
+                      - region
+                      - city
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - name
+              - creationDate
+              - checkpoint
+              - timeStart
+              - timeEnd
+              - imageRef
+              - color
+              - isHead
+              - contactInfo
+        exclude:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - name
+              - creationDate
+              - checkpoint
+              - timeStart
+              - timeEnd
+              - imageRef
+              - color
+              - isHead
+              - contactInfo
+        order:
+          type: object
+          properties:
+            field:
+              type: string
+            direction:
+              type: string
+              enum:
+                - ASC
+                - DESC
+              default: ASC
+        pagination:
+          type: object
+          properties:
+            paginate:
+              type: boolean
+              default: true
+            perPage:
+              type: integer
+              default: 10
+      example:
+        filters:
+          creationDateStart:
+            value: '0001-01-01T09:45:00'
+        fields:
+          - id
+          - contactInfo
+          - name
+          - timeStart
+          - timeEnd
+          - imageRef
+          - color
+        order:
+          field: name
+          direction: ASC
+        pagination:
+          paginate: true
+          perPage: 2
+    DivisionListSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+        filters:
+          type: object
+          properties:
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+            id:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            creationDateStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            creationDateEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeStartStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeStartEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeEndStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeEndEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            isHead:
+              type: object
+              properties:
+                value:
+                  type: boolean
+        order:
+          type: object
+          properties:
+            field:
+              type: string
+            direction:
+              type: string
+              example: ASC
+        pagination:
+          type: object
+          properties:
+            firstUuid:
+              type: string
+              format: uuid
+            lastUuid:
+              type: string
+              format: uuid
+            isPrev:
+              type: boolean
+            isNext:
+              type: boolean
+            perPage:
+              type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              timeStart:
+                type: string
+                format: datetime
+              timeEnd:
+                type: string
+                format: datetime
+              imageRef:
+                type: string
+              color:
+                type: string
+              isHead:
+                type: boolean
+              contactInfo:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    presentation:
+                      type: string
+                    type:
+                      type: string
+                    region:
+                      type: string
+                    city:
+                      type: string
+      example:
+        success: true
+        filters:
+          fullText:
+            value: null
+          id:
+            value: null
+          creationDateStart:
+            value: '0001-01-01T09:45:00'
+          creationDateEnd:
+            value: null
+          timeStartStart:
+            value: null
+          timeStartEnd:
+            value: null
+          timeEndStart:
+            value: null
+          timeEndEnd:
+            value: null
+          isHead:
+            value: null
+        order:
+          field: name
+          direction: ASC
+        pagination:
+          firstUuid: 66b6a3b8-7769-11e8-9b21-50e5493beef9
+          lastUuid: 9457b499-7765-11e8-9b21-50e5493beef9
+          isPrev: false
+          isNext: true
+          perPage: 2
+        data:
+          - id: 66b6a3b8-7769-11e8-9b21-50e5493beef9
+            name: Кемерово_Демьяна Бедного
+            timeStart: '0001-01-01T10:00:00'
+            timeEnd: '0001-01-01T20:00:00'
+            imageRef: https://getaurum.ru/api/hs/v1/image/GetByRef?id=66b6a3b8-7769-11e8-9b21-50e5493beef9&type=Reference.Divisions&field=Image
+            color: '#ADFFB5;'
+            contactInfo:
+              - presentation: 650000, Кемеровская область - Кузбасс, г Кемерово, ул Демьяна Бедного, д. 11
+                type: address
+                region: Кемеровская область -Кузбасс
+                city: Кемерово
+              - presentation: zoloto@mail.ru
+                type: email
+              - presentation: +7 (899) 898 - 98 - 98
+                type: phone
+          - id: 9457b499-7765-11e8-9b21-50e5493beef9
+            name: Кемерово_Ленинградский
+            timeStart: '0001-01-01T09:00:00'
+            timeEnd: '0001-01-01T21:00:00'
+            imageRef: https://getaurum.ru/api/hs/v1/image/GetByRef?id=9457b499-7765-11e8-9b21-50e5493beef9&type=Reference.Divisions&field=Image
+            color: '#DBB8F8;'
+            contactInfo:
+              - presentation: 650065, Кемеровская область - Кузбасс, г Кемерово, пр-кт Ленинградский, д. 8А
+                type: address
+                region: Кемеровская область -Кузбасс
+                city: Кемерово
+              - presentation: +7 (989) 595 - 62 - 66
+                type: phone
+    DivisionGetSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+        filters:
+          type: object
+          properties:
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+            id:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            creationDateStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            creationDateEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeStartStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeStartEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeEndStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            timeEndEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            isHead:
+              type: object
+              properties:
+                value:
+                  type: boolean
+        order:
+          type: object
+          properties:
+            field:
+              type: string
+            direction:
+              type: string
+              example: ASC
+        pagination:
+          type: object
+          properties:
+            firstUuid:
+              type: string
+              format: uuid
+            lastUuid:
+              type: string
+              format: uuid
+            isPrev:
+              type: boolean
+            isNext:
+              type: boolean
+            perPage:
+              type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              timeStart:
+                type: string
+                format: datetime
+              timeEnd:
+                type: string
+                format: datetime
+              imageRef:
+                type: string
+              color:
+                type: string
+              isHead:
+                type: boolean
+              contactInfo:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    presentation:
+                      type: string
+                    type:
+                      type: string
+                    region:
+                      type: string
+                    city:
+                      type: string
+      example:
+        success: true
+        data:
+          - id: 66b6a3b8-7769-11e8-9b21-50e5493beef9
+            name: Кемерово_Демьяна Бедного
+            timeStart: '0001-01-01T10:00:00'
+            timeEnd: '0001-01-01T20:00:00'
+            imageRef: https://getaurum.ru/api/hs/v1/image/GetByRef?id=66b6a3b8-7769-11e8-9b21-50e5493beef9&type=Reference.Divisions&field=Image
+            color: '#ADFFB5;'
+            contactInfo:
+              - presentation: 650000, Кемеровская область - Кузбасс, г Кемерово, ул Демьяна Бедного, д. 11
+                type: address
+                region: Кемеровская область -Кузбасс
+                city: Кемерово
+              - presentation: zoloto@mail.ru
+                type: email
+              - presentation: +7 (899) 898 - 98 - 98
+                type: phone
+      CityListSuccess:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+      example:
+        data:
+          - name: ''
+          - name: Кемерово
+          - name: Москва г
+          - name: Санкт-Петербург г
+      ServiceDivRequest:
+      type: object
+      properties:
+        divisionId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        employeeId:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        selectedServices:
+          type: array
+          items:
+            type: string
+            format: uuid
+        onlineRegistrationAllowed:
+          type: boolean
+        includeServiceCourses:
+          type: boolean
+        filters:
+          type: object
+          properties:
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - name
+            id:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            isGroup:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            durationStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            durationEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+        order:
+          type: object
+          properties:
+            field:
+              type: string
+            direction:
+              type: string
+              example: ASC
+        pagination:
+          type: object
+          properties:
+            paginate:
+              type: boolean
+            perPage:
+              type: integer
+      required:
+        - divisionId
+      example:
+        divisionId: cc2a92e7-69d0-11ef-af98-309c23b27327
+        groupId: ebf5b566-b747-11ed-af69-309c23b27327
+        onlineRegistrationAllowed: true
+        pagination:
+          paginate: true
+          perPage: 2
+    ServiceDivSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+        filters:
+          type: object
+          properties:
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - name
+            id:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            isGroup:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            durationStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            durationEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+        order:
+          type: object
+          properties:
+            field:
+              type: string
+            direction:
+              type: string
+              example: ASC
+        pagination:
+          type: object
+          properties:
+            firstUuid:
+              type: string
+              format: uuid
+            lastUuid:
+              type: string
+              format: uuid
+            isPrev:
+              type: boolean
+            isNext:
+              type: boolean
+            perPage:
+              type: integer
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            isGroup:
+              type: boolean
+            duration:
+              type: number
+            onlineRegistrationAllowed:
+              type: boolean
+      example:
+        success: true
+        filters:
+          fullText:
+            value: null
+            fields: null
+          id:
+            value: null
+          isGroup:
+            value: null
+          durationStart:
+            value: null
+          durationEnd:
+            value: null
+        pagination:
+          firstUuid: 757f2d5c-da1c-11ed-af70-309c23b27327
+          lastUuid: ef8cb5cc-04a2-11ef-af90-309c23b27327
+          isPrev: false
+          isNext: true
+          perPage: 2
+        data:
+          - id: 757f2d5c-da1c-11ed-af70-309c23b27327
+            name: Коррекция фигуры
+            isGroup: false
+            duration: 50
+            onlineRegistrationAllowed: true
+          - id: ef8cb5cc-04a2-11ef-af90-309c23b27327
+            name: Удаление кутикул
+            isGroup: false
+            duration: 40
+            onlineRegistrationAllowed: true
+    BadFieldsExclude:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+              example: An error occurred
+            details:
+              type: object
+              properties:
+                fields:
+                  type: array
+                  items:
+                    type: string
+                  example: The parameters 'fields' and 'exclude' cannot be specified simultaneously
+                exclude:
+                  type: array
+                  items:
+                    type: string
+                  example: The parameters 'fields' and 'exclude' cannot be specified simultaneously
+    BadPaginationOrder:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+              example: An error occurred
+            details:
+              type: object
+              properties:
+                pagination:
+                  type: object
+                  properties:
+                    lastUuid:
+                      type: array
+                      items:
+                        type: string
+                      example: The parameter 'lastUuid' is not specified
+    RecordingCreateRequest:
+      type: object
+      properties:
+        values:
+          type: object
+          properties:
+            divisionId:
+              type: string
+              format: uuid
+            employeeId:
+              type: string
+              format: uuid
+            periodStart:
+              type: string
+              format: datetime
+            services:
+              type: array
+              items:
+                type: object
+                properties:
+                  serviceId:
+                    type: string
+                    format: uuid
+                  count:
+                    type: integer
+            comment:
+              type: string
+            clientName:
+              type: string
+            clientPhone:
+              type: string
+            clientEmail:
+              type: string
+      required:
+        - values
+      example:
+        values:
+          divisionId: 66b6a3b8-7769-11e8-9b21-50e5493beef9
+          employeeId: dca2d5b6-4159-11f0-afab-309c23b27327
+          clientName: Поротикова Вероника
+          clientPhone: '+79999999999'
+          periodStart: '2025-06-23T18:00:00'
+          services:
+            - serviceId: 2ea69562-22e9-11e8-81f7-50e5493beef9
+              count: 1
+    BadRecord:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+              example: An error occurred
+            details:
+              type: object
+              properties:
+                values:
+                  type: object
+                  properties:
+                    employeeId:
+                      type: array
+                      items:
+                        type: object
+                        example: Failed to find the 'Справочник.Сотрудники' with the provided identifier
+    ScheduleSlots:
+      type: object
+      properties:
+        divisionId:
+          type: string
+          format: uuid
+        employeeId:
+          type: string
+          format: uuid
+        services:
+          type: array
+          items:
+            type: object
+            properties:
+              serviceId:
+                type: string
+                format: uuid
+              count:
+                type: integer
+      required:
+        - divisionId
+        - employeeId
+        - services
+      example:
+        divisionId: cc2a92e7-69d0-11ef-af98-309c23b27327
+        employeeId: b65c2bf2-8548-11ee-af8a-309c23b27327
+        services:
+          - serviceId: 2ea69562-22e9-11e8-81f7-50e5493beef9
+            count: 1
+    ScheduleSuccess:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              day:
+                type: string
+                format: datetime
+              slots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    periodStart:
+                      type: string
+                      format: datetime
+                    periodEnd:
+                      type: string
+                      format: datetime
+      example:
+        data:
+          - day: '2025-06-24T00:00:00'
+            slots:
+              - periodStart: '2025-06-24T10:30:00'
+                periodEnd: '2025-06-24T11:10:00'
+              - periodStart: '2025-06-24T11:00:00'
+                periodEnd: '2025-06-24T11:40:00'
+              - periodStart: '2025-06-24T11:30:00'
+                periodEnd: '2025-06-24T12:10:00'
+              - periodStart: '2025-06-24T12:00:00'
+                periodEnd: '2025-06-24T12:40:00'
+              - periodStart: '2025-06-24T12:30:00'
+                periodEnd: '2025-06-24T13:10:00'
+              - periodStart: '2025-06-24T13:00:00'
+                periodEnd: '2025-06-24T13:40:00'
+              - periodStart: '2025-06-24T13:30:00'
+                periodEnd: '2025-06-24T14:10:00'
+              - periodStart: '2025-06-24T14:00:00'
+                periodEnd: '2025-06-24T14:40:00'
+              - periodStart: '2025-06-24T14:30:00'
+                periodEnd: '2025-06-24T15:10:00'
+              - periodStart: '2025-06-24T15:00:00'
+                periodEnd: '2025-06-24T15:40:00'
+              - periodStart: '2025-06-24T15:30:00'
+                periodEnd: '2025-06-24T16:10:00'
+              - periodStart: '2025-06-24T16:00:00'
+                periodEnd: '2025-06-24T16:40:00'
+              - periodStart: '2025-06-24T16:30:00'
+                periodEnd: '2025-06-24T17:10:00'
+              - periodStart: '2025-06-24T17:00:00'
+                periodEnd: '2025-06-24T17:40:00'
+          - day: '2025-06-27T00:00:00'
+            slots:
+              - periodStart: '2025-06-27T10:30:00'
+                periodEnd: '2025-06-27T11:10:00'
+              - periodStart: '2025-06-27T11:00:00'
+                periodEnd: '2025-06-27T11:40:00'
+              - periodStart: '2025-06-27T11:30:00'
+                periodEnd: '2025-06-27T12:10:00'
+              - periodStart: '2025-06-27T12:00:00'
+                periodEnd: '2025-06-27T12:40:00'
+              - periodStart: '2025-06-27T12:30:00'
+                periodEnd: '2025-06-27T13:10:00'
+              - periodStart: '2025-06-27T13:00:00'
+                periodEnd: '2025-06-27T13:40:00'
+              - periodStart: '2025-06-27T13:30:00'
+                periodEnd: '2025-06-27T14:10:00'
+              - periodStart: '2025-06-27T14:00:00'
+                periodEnd: '2025-06-27T14:40:00'
+              - periodStart: '2025-06-27T14:30:00'
+                periodEnd: '2025-06-27T15:10:00'
+              - periodStart: '2025-06-27T15:00:00'
+                periodEnd: '2025-06-27T15:40:00'
+              - periodStart: '2025-06-27T15:30:00'
+                periodEnd: '2025-06-27T16:10:00'
+              - periodStart: '2025-06-27T16:00:00'
+                periodEnd: '2025-06-27T16:40:00'
+              - periodStart: '2025-06-27T16:30:00'
+                periodEnd: '2025-06-27T17:10:00'
+              - periodStart: '2025-06-27T17:00:00'
+                periodEnd: '2025-06-27T17:40:00'
+          - day: '2025-06-28T00:00:00'
+            slots:
+              - periodStart: '2025-06-28T10:30:00'
+                periodEnd: '2025-06-28T11:10:00'
+              - periodStart: '2025-06-28T11:00:00'
+                periodEnd: '2025-06-28T11:40:00'
+              - periodStart: '2025-06-28T11:30:00'
+                periodEnd: '2025-06-28T12:10:00'
+              - periodStart: '2025-06-28T12:00:00'
+                periodEnd: '2025-06-28T12:40:00'
+              - periodStart: '2025-06-28T12:30:00'
+                periodEnd: '2025-06-28T13:10:00'
+              - periodStart: '2025-06-28T13:00:00'
+                periodEnd: '2025-06-28T13:40:00'
+              - periodStart: '2025-06-28T13:30:00'
+                periodEnd: '2025-06-28T14:10:00'
+              - periodStart: '2025-06-28T14:00:00'
+                periodEnd: '2025-06-28T14:40:00'
+              - periodStart: '2025-06-28T14:30:00'
+                periodEnd: '2025-06-28T15:10:00'
+              - periodStart: '2025-06-28T15:00:00'
+                periodEnd: '2025-06-28T15:40:00'
+              - periodStart: '2025-06-28T15:30:00'
+                periodEnd: '2025-06-28T16:10:00'
+              - periodStart: '2025-06-28T16:00:00'
+                periodEnd: '2025-06-28T16:40:00'
+              - periodStart: '2025-06-28T16:30:00'
+                periodEnd: '2025-06-28T17:10:00'
+              - periodStart: '2025-06-28T17:00:00'
+                periodEnd: '2025-06-28T17:40:00'
+          - day: '2025-06-29T00:00:00'
+            slots:
+              - periodStart: '2025-06-29T10:30:00'
+                periodEnd: '2025-06-29T11:10:00'
+              - periodStart: '2025-06-29T11:00:00'
+                periodEnd: '2025-06-29T11:40:00'
+              - periodStart: '2025-06-29T11:30:00'
+                periodEnd: '2025-06-29T12:10:00'
+              - periodStart: '2025-06-29T12:00:00'
+                periodEnd: '2025-06-29T12:40:00'
+              - periodStart: '2025-06-29T12:30:00'
+                periodEnd: '2025-06-29T13:10:00'
+              - periodStart: '2025-06-29T13:00:00'
+                periodEnd: '2025-06-29T13:40:00'
+              - periodStart: '2025-06-29T13:30:00'
+                periodEnd: '2025-06-29T14:10:00'
+              - periodStart: '2025-06-29T14:00:00'
+                periodEnd: '2025-06-29T14:40:00'
+              - periodStart: '2025-06-29T14:30:00'
+                periodEnd: '2025-06-29T15:10:00'
+              - periodStart: '2025-06-29T15:00:00'
+                periodEnd: '2025-06-29T15:40:00'
+              - periodStart: '2025-06-29T15:30:00'
+                periodEnd: '2025-06-29T16:10:00'
+              - periodStart: '2025-06-29T16:00:00'
+                periodEnd: '2025-06-29T16:40:00'
+              - periodStart: '2025-06-29T16:30:00'
+                periodEnd: '2025-06-29T17:10:00'
+              - periodStart: '2025-06-29T17:00:00'
+                periodEnd: '2025-06-29T17:40:00'
+          - day: '2025-06-30T00:00:00'
+            slots:
+              - periodStart: '2025-06-30T10:30:00'
+                periodEnd: '2025-06-30T11:10:00'
+              - periodStart: '2025-06-30T11:00:00'
+                periodEnd: '2025-06-30T11:40:00'
+              - periodStart: '2025-06-30T11:30:00'
+                periodEnd: '2025-06-30T12:10:00'
+              - periodStart: '2025-06-30T12:00:00'
+                periodEnd: '2025-06-30T12:40:00'
+              - periodStart: '2025-06-30T12:30:00'
+                periodEnd: '2025-06-30T13:10:00'
+              - periodStart: '2025-06-30T13:00:00'
+                periodEnd: '2025-06-30T13:40:00'
+              - periodStart: '2025-06-30T13:30:00'
+                periodEnd: '2025-06-30T14:10:00'
+              - periodStart: '2025-06-30T14:00:00'
+                periodEnd: '2025-06-30T14:40:00'
+              - periodStart: '2025-06-30T14:30:00'
+                periodEnd: '2025-06-30T15:10:00'
+              - periodStart: '2025-06-30T15:00:00'
+                periodEnd: '2025-06-30T15:40:00'
+              - periodStart: '2025-06-30T15:30:00'
+                periodEnd: '2025-06-30T16:10:00'
+              - periodStart: '2025-06-30T16:00:00'
+                periodEnd: '2025-06-30T16:40:00'
+              - periodStart: '2025-06-30T16:30:00'
+                periodEnd: '2025-06-30T17:10:00'
+              - periodStart: '2025-06-30T17:00:00'
+                periodEnd: '2025-06-30T17:40:00'
+          - day: '2025-07-01T00:00:00'
+            slots: []
+          - day: '2025-07-02T00:00:00'
+            slots: []
+    EmployeeSlots:
+      type: object
+      properties:
+        divisionId:
+          type: string
+          format: uuid
+        period:
+          type: string
+          format: datetime
+        services:
+          type: array
+          items:
+            type: object
+            properties:
+              serviceId:
+                type: string
+                format: uuid
+              count:
+                type: integer
+      required:
+        - divisionId
+        - period
+        - services
+      example:
+        divisionId: cc2a92e7-69d0-11ef-af98-309c23b27327
+        period: '2025-06-25T00:00:00'
+        services:
+          - serviceId: 2ea69562-22e9-11e8-81f7-50e5493beef9
+            count: 1
+    EmployeeSuccess:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              employeeId:
+                type: string
+                format: uuid
+              employeeName:
+                type: string
+              employeePostId:
+                type: string
+                format: uuid
+              employeePostName:
+                type: string
+              photoRef:
+                type: string
+              slots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    periodStart:
+                      type: string
+                      format: datetime
+                    periodEnd:
+                      type: string
+                      format: datetime
+      example:
+        data:
+          - employeeId: 62a3e2ea-8553-11ee-af8a-309c23b27327
+            employeeName: Папанова Серафима Ильинична
+            employeePostId: 6abb09e5-0c24-11e8-b055-50e5493beef9
+            employeePostName: Косметолог
+            photoRef: null
+            slots:
+              - periodStart: '2025-06-25T10:30:00'
+                periodEnd: '2025-06-25T11:10:00'
+              - periodStart: '2025-06-25T11:00:00'
+                periodEnd: '2025-06-25T11:40:00'
+              - periodStart: '2025-06-25T11:30:00'
+                periodEnd: '2025-06-25T12:10:00'
+              - periodStart: '2025-06-25T12:00:00'
+                periodEnd: '2025-06-25T12:40:00'
+              - periodStart: '2025-06-25T12:30:00'
+                periodEnd: '2025-06-25T13:10:00'
+              - periodStart: '2025-06-25T13:00:00'
+                periodEnd: '2025-06-25T13:40:00'
+              - periodStart: '2025-06-25T13:30:00'
+                periodEnd: '2025-06-25T14:10:00'
+              - periodStart: '2025-06-25T14:00:00'
+                periodEnd: '2025-06-25T14:40:00'
+              - periodStart: '2025-06-25T14:30:00'
+                periodEnd: '2025-06-25T15:10:00'
+              - periodStart: '2025-06-25T15:00:00'
+                periodEnd: '2025-06-25T15:40:00'
+              - periodStart: '2025-06-25T15:30:00'
+                periodEnd: '2025-06-25T16:10:00'
+              - periodStart: '2025-06-25T16:00:00'
+                periodEnd: '2025-06-25T16:40:00'
+              - periodStart: '2025-06-25T16:30:00'
+                periodEnd: '2025-06-25T17:10:00'
+              - periodStart: '2025-06-25T17:00:00'
+                periodEnd: '2025-06-25T17:40:00'
+          - employeeId: a674046f-3eb1-11ef-af93-309c23b27327
+            employeeName: Петров Иван Петрович
+            employeePostId: 6abb09e5-0c24-11e8-b055-50e5493beef9
+            employeePostName: Косметолог
+            photoRef: null
+            slots: null
+          - day: '2025-06-28T00:00:00'
+            slots:
+              - periodStart: '2025-06-25T09:00:00'
+                periodEnd: '2025-06-25T09:40:00'
+              - periodStart: '2025-06-25T09:30:00'
+                periodEnd: '2025-06-25T10:10:00'
+              - periodStart: '2025-06-25T10:00:00'
+                periodEnd: '2025-06-25T10:40:00'
+              - periodStart: '2025-06-25T10:30:00'
+                periodEnd: '2025-06-25T11:10:00'
+              - periodStart: '2025-06-25T11:00:00'
+                periodEnd: '2025-06-25T11:40:00'
+              - periodStart: '2025-06-25T11:30:00'
+                periodEnd: '2025-06-25T12:10:00'
+              - periodStart: '2025-06-25T12:00:00'
+                periodEnd: '2025-06-25T12:40:00'
+          - employeeId: a674046f-3eb1-11ef-af93-309c23b27327
+            employeeName: Петров Иван Петрович
+            employeePostId: 6abb09e5-0c24-11e8-b055-50e5493beef9
+            employeePostName: Косметолог
+            photoRef: null
+            slots:
+              - periodStart: '2025-06-25T14:00:00'
+                periodEnd: '2025-06-25T14:40:00'
+              - periodStart: '2025-06-25T14:30:00'
+                periodEnd: '2025-06-25T15:10:00'
+              - periodStart: '2025-06-25T15:00:00'
+                periodEnd: '2025-06-25T15:40:00'
+              - periodStart: '2025-06-25T15:30:00'
+                periodEnd: '2025-06-25T16:10:00'
+              - periodStart: '2025-06-25T16:00:00'
+                periodEnd: '2025-06-25T16:40:00'
+              - periodStart: '2025-06-25T16:30:00'
+                periodEnd: '2025-06-25T17:10:00'
+              - periodStart: '2025-06-25T17:00:00'
+                periodEnd: '2025-06-25T17:40:00'
+    EmployeeRatingListRequest:
+      type: object
+      properties:
+        filters:
+          type: object
+          properties:
+            periodStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            periodEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            employeeId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            clientId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            ratingStart:
+              type: object
+              properties:
+                value:
+                  type: number
+            ratingEnd:
+              type: object
+              properties:
+                value:
+                  type: number
+            provisionServiceId:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - clientName
+                      - employeeName
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - clientId
+              - clientName
+              - employeeId
+              - employeeName
+              - rating
+              - provisionServiceId
+              - text
+              - period
+        exclude:
+          type: array
+          items:
+            type: string
+            enum:
+              - clientId
+              - clientName
+              - employeeId
+              - employeeName
+              - rating
+              - provisionServiceId
+              - text
+              - period
+        order:
+          type: object
+          properties:
+            field:
+              type: string
+            direction:
+              type: string
+              enum:
+                - ASC
+                - DESC
+              default: ASC
+        pagination:
+          type: object
+          properties:
+            paginate:
+              type: boolean
+              default: true
+            perPage:
+              type: integer
+              default: 10
+      example:
+        filters:
+          employeeId:
+            value:
+              - df90ddf9-8ac2-11ee-af8a-309c23b27327
+        fields:
+          - clientId
+          - clientName
+          - employeeId
+          - employeeName
+          - rating
+          - provisionServiceId
+          - text
+          - period
+        order:
+          field: rating
+          direction: ASC
+        pagination:
+          paginate: true
+          perPage: 1
+          lastUuid: df90ddf9-8ac2-11ee-af8a-309c23b27327
+          lastUuid2: 30b8073a-c1df-11ee-af8d-309c23b27327
+          lastUuid3: '2025-07-03T15:49:02'
+          lastValue: 3
+    EmployeeRatingListSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+        filters:
+          type: object
+          properties:
+            periodStart:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            periodEnd:
+              type: object
+              properties:
+                value:
+                  type: string
+                  format: datetime
+            employeeId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            clientId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            ratingStart:
+              type: object
+              properties:
+                value:
+                  type: number
+            ratingEnd:
+              type: object
+              properties:
+                value:
+                  type: number
+            provisionServiceId:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+        order:
+          type: object
+          properties:
+            field:
+              type: string
+            direction:
+              type: string
+              example: ASC
+        pagination:
+          type: object
+          properties:
+            firstUuid:
+              type: string
+              format: uuid
+            lastUuid:
+              type: string
+              format: uuid
+            firstUuid2:
+              type: string
+              format: uuid
+            lastUuid2:
+              type: string
+              format: uuid
+            firstUuid3:
+              type: string
+              format: uuid
+            lastUuid3:
+              type: string
+              format: uuid
+            isPrev:
+              type: boolean
+            isNext:
+              type: boolean
+            perPage:
+              type: integer
+        data:
+          type: array
+          items:
+            type: string
+            properties:
+              period:
+                type: string
+                format: datetime
+              employeeId:
+                type: string
+                format: uuid
+              clientId:
+                type: string
+                format: uuid
+              rating:
+                type: number
+              provisionServiceId:
+                type: string
+                format: uuid
+              text:
+                type: string
+              employeeName:
+                type: string
+              clientName:
+                type: string
+      example:
+        success: true
+        filters:
+          fullText:
+            value: null
+            fields: null
+          periodStart:
+            value: null
+          periodEnd:
+            value: null
+          employeeId:
+            value: null
+          clientId:
+            value: null
+          ratingStart:
+            value: null
+          ratingEnd:
+            value: null
+          provisionServiceId:
+            value: null
+        order:
+          field: rating
+          direction: ASC
+        pagination:
+          firstUuid: df90ddf9-8ac2-11ee-af8a-309c23b27327
+          lastUuid: df90ddf9-8ac2-11ee-af8a-309c23b27327
+          firstUuid2: 1aa24849-017d-11ef-af90-309c23b27327
+          lastUuid2: 1aa24849-017d-11ef-af90-309c23b27327
+          firstUuid3: '2025-07-03T15:49:29'
+          lastUuid3: '2025-07-03T15:49:29'
+          firstValue: 5
+          lastValue: 5
+          isPrev: true
+          isNext: true
+          perPage: 1
+        data:
+          period: '2025-07-03T15:51:14'
+          employeeId: df90ddf9-8ac2-11ee-af8a-309c23b27327
+          clientId: ea9ba33c-750c-11ef-af98-309c23b27327
+          rating: 5
+          provisionServiceId: 00000000-0000-0000-0000-000000000000
+          text: 'Очень красивая клиника, приятный персонал, вежливый администратор, чай, кофе, все к вашим услугам :) Была на процедуре плазмотерапии у Харитоновой Зульфии Ицековны '
+          employeeName: Харитонова Зульфия Ицековна
+          clientName: Карнаухова Татьяна Альбертовна
+    PostListRequest:
+      type: object
+      properties:
+        filters:
+          type: object
+          properties:
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - name
+            id:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            postInTheShedule:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            onlineRegistrationAllowed:
+              type: object
+              properties:
+                value:
+                  type: boolean
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - name
+              - postInTheShedule
+              - onlineRegistrationAllowed
+        exclude:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - name
+              - postInTheShedule
+              - onlineRegistrationAllowed
+        pagination:
+          type: object
+          properties:
+            paginate:
+              type: boolean
+              default: true
+            perPage:
+              type: integer
+              default: 10
+      example:
+        filters:
+          postInTheShedule:
+            value: true
+          onlineRegistrationAllowed:
+            value: true
+        pagination:
+          paginate: true
+          perPage: 2
+    PostListSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+        filters:
+          type: object
+          properties:
+            fullText:
+              type: object
+              properties:
+                value:
+                  type: string
+                fields:
+                  type: array
+                  items:
+                    type: string
+            id:
+              type: object
+              properties:
+                value:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+            postInTheShedule:
+              type: object
+              properties:
+                value:
+                  type: boolean
+            onlineRegistrationAllowed:
+              type: object
+              properties:
+                value:
+                  type: boolean
+        pagination:
+          type: object
+          properties:
+            firstUuid:
+              type: string
+              format: uuid
+            lastUuid:
+              type: string
+              format: uuid
+            isPrev:
+              type: boolean
+            isNext:
+              type: boolean
+            perPage:
+              type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              postInTheShedule:
+                type: boolean
+              onlineRegistrationAllowed:
+                type: boolean
+      example:
+        success: true
+        filters:
+          fullText:
+            value: null
+            fields: null
+          id:
+            value: null
+          postInTheShedule:
+            value: true
+          onlineRegistrationAllowed:
+            value: true
+        pagination:
+          firstUuid: b5507509-6cae-11ed-aab1-af160147ea99
+          lastUuid: 0d50f33f-aee7-11ee-af8c-309c23b27327
+          isPrev: false
+          isNext: true
+          perPage: 2
+        data:
+          - id: b5507509-6cae-11ed-aab1-af160147ea99
+            name: Массажист
+            postInTheShedule: true
+            onlineRegistrationAllowed: true
+          - id: 0d50f33f-aee7-11ee-af8c-309c23b27327
+            name: Мастер педикюра
+            postInTheShedule: true
+            onlineRegistrationAllowed: true
