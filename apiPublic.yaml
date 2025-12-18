@@ -705,12 +705,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SertificateCreateSuccess'
-        '400':
-          description: bad request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BadRecord'
   /settingsSertificate/GetList:
     post:
       tags:
