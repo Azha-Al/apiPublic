@@ -2097,21 +2097,21 @@ components:
               - presentation: +7 (899) 898 - 98 - 98
                 type: phone
       CityListSuccess:
-      type: object
-      properties:
-        data:
-          type: array
-          items:
-            type: object
-            properties:
-              name:
-                type: string
-      example:
-        data:
-          - name: ''
-          - name: Кемерово
-          - name: Москва г
-          - name: Санкт-Петербург г
+        type: object
+        properties:
+          data:
+            type: array
+            items:
+              type: object
+              properties:
+                name:
+                  type: string
+        example:
+          data:
+            - name: ''
+            - name: Кемерово
+            - name: Москва г
+            - name: Санкт-Петербург г
       ServiceDivRequest:
       type: object
       properties:
