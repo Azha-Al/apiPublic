@@ -709,7 +709,7 @@ paths:
     post:
       tags:
         - Электронные сертификаты
-      summary: Создать новую запись
+      summary: Получить список 
       description: |-
         ## Список выходных параметров: 
 
@@ -738,7 +738,7 @@ paths:
     post:
       tags:
         - Электронные сертификаты
-      summary: Создать новую запись       
+      summary: Значения статусов     
       operationId: paymentYokassaValues
       requestBody:
         content: {}
